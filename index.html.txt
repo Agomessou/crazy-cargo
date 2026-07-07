@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Crazy Cargo</title>
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{overflow:hidden;background:#87CEEB}
+canvas{display:block}
+</style>
+
+</head>
+<body>
+
+<canvas id="game"></canvas>
+
+<script>
+
+const canvas=document.getElementById("game");
+const ctx=canvas.getContext("2d");
+
+canvas.width=innerWidth;
+canvas.height=innerHeight;
+
+let truck={
+x:150,
+y:350,
+vx:4,
+vy:0
+};
+
+let cargo={
+x:150,
+y:300,
+vy:0
+};
+
+let road=[];
+
+for(let i=0;i<500;i++){
+road.push(500+Math.sin(i*0.35)*40+Math.random()*30);
+}
+
+function ground(x){
+return road[Math.floor(x/40)]||500;
+}
+
+function update(){
+
+truck.x+=truck.vx;
+
+truck.vy+=0.5;
+truck.y+=truck.vy;
+
+let g=ground(truck.x);
+
+if(truck.y>g-25){
+truck.y=g-25;
+truck.vy=0;
+}
+
+cargo.vy+=0.5;
+cargo.y+=cargo.vy;
+
+if(cargo.y>truck.y-45){
+cargo.y=truck.y-45;
+cargo.vy=truck.vy;
+}
+
+}
+
+function draw(){
+
+ctx.clearRect(0,0,canvas.width,canvas.height);
+
+ctx.save();
+
+ctx.translate(-truck.x+180,0);
+
+ctx.fillStyle="#3fa34d";
+
+for(let i=0;i<road.length;i++){
+ctx.fillRect(i*40,road[i],40,500);
+}
+
+ctx.fillStyle="red";
+ctx.fillRect(truck.x-35,truck.y-20,70,20);
+
+ctx.fillStyle="black";
+ctx.beginPath();
+ctx.arc(truck.x-20,truck.y+5,12,0,6.28);
+ctx.arc(truck.x+20,truck.y+5,12,0,6.28);
+ctx.fill();
+
+ctx.fillStyle="orange";
+ctx.beginPath();
+ctx.arc(cargo.x,cargo.y,18,0,6.28);
+ctx.fill();
+
+ctx.restore();
+
+ctx.fillStyle="white";
+ctx.font="30px Arial";
+ctx.fillText("Distance : "+Math.floor(truck.x),20,40);
+
+}
+
+function loop(){
+
+update();
+draw();
+
+requestAnimationFrame(loop);
+
+}
+
+loop();
+
+</script>
+
+</body>
+</html>
